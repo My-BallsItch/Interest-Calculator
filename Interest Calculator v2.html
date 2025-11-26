@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interest Calculator with Chart</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f4f8;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+    }
+    .calculator {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        max-width: 450px;
+        width: 100%;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        margin-bottom: 30px;
+    }
+    h1 {
+        text-align: center;
+        font-size: 1.5em;
+        margin-bottom: 20px;
+    }
+    label {
+        display: block;
+        margin: 10px 0 5px;
+    }
+    input[type="number"], select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 1em;
+        box-sizing: border-box;
+    }
+    button {
+        width: 100%;
+        padding: 12px;
+        background-color: #007bff;
+        border: none;
+        color: white;
+        font-size: 1.1em;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+    button:hover {
+        background-color: #0056b3;
+    }
+    .result {
+        margin-top: 20px;
+        padding: 15px;
+        background: #e0f7fa;
+        border-radius: 10px;
+        font-size: 1.2em;
+        text-align: center;
+        word-wrap: break-word;
+    }
+    canvas {
+        margin-top: 20px;
+        max-width: 100%;
+    }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+    <h1>Interest Calculator</h1>
+    
+    <label for="principal">Principal Amount (₱)</label>
+    <input type="number" id="principal" placeholder="Enter principal amount" min="0">
+    
+    <label for="rate">Interest Rate (%)</label>
+    <input type="number" id="rate" placeholder="Enter annual interest rate" min="0" step="0.01">
+    
+    <label for="time">Time (Years)</label>
+    <input type="number" id="time" placeholder="Enter time in years" min="0" step="0.1">
+    
+    <label for="type">Select Interest Type</label>
+    <select id="type">
+        <option value="simple">Simple Interest</option>
+        <option value="compound">Compound Interest</option>
+    </select>
+    
+    <button onclick="calculateInterest()">Calculate</button>
+    
+    <div id="result" class="result">Your result will appear here</div>
+    
+    <canvas id="interestChart"></canvas>
+</div>
+
+<script>
+let chart; // Global chart variable
+
+function calculateInterest() {
+    const P = parseFloat(document.getElementById('principal').value);
+    const R = parseFloat(document.getElementById('rate').value);
+    const T = parseFloat(document.getElementById('time').value);
+    const type = document.getElementById('type').value;
+    const resultDiv = document.getElementById('result');
+
+    if (isNaN(P) || isNaN(R) || isNaN(T) || P < 0 || R < 0 || T < 0) {
+        resultDiv.textContent = "Please enter valid positive numbers for all fields.";
+        return;
+    }
+
+    let interest, total;
+    
+    if (type === "simple") {
+        interest = (P * R * T) / 100;
+        total = P + interest;
+        resultDiv.textContent = `Simple Interest: ₱${interest.toFixed(2)}\nTotal Amount: ₱${total.toFixed(2)}`;
+    } else {
+        total = P * Math.pow((1 + R / 100), T);
+        interest = total - P;
+        resultDiv.textContent = `Compound Interest: ₱${interest.toFixed(2)}\nTotal Amount: ₱${total.toFixed(2)}`;
+    }
+
+    // Prepare chart data
+    const years = [];
+    const amounts = [];
+    for (let i = 0; i <= Math.ceil(T); i++) {
+        years.push(i);
+        if (type === "simple") {
+            amounts.push(P + (P * R * i) / 100);
+        } else {
+            amounts.push(P * Math.pow(1 + R / 100, i));
+        }
+    }
+
+    // Destroy previous chart if exists
+    if (chart) chart.destroy();
+
+    const ctx = document.getElementById('interestChart').getContext('2d');
+    chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: years,
+            datasets: [{
+                label: 'Total Amount Over Time (₱)',
+                data: amounts,
+                backgroundColor: 'rgba(0, 123, 255, 0.6)',
+                borderColor: 'rgba(0, 123, 255, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    title: { display: true, text: 'Years' }
+                },
+                y: {
+                    title: { display: true, text: 'Amount (₱)' },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+</script>
+
+</body>
+</html>
